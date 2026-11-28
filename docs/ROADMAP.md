@@ -13,7 +13,11 @@
 
 ---
 
-## 方向 B：嵌入组件 embed.js（热身，1–2 天，无外部依赖）
+## 方向 B：嵌入组件 embed.js（✅ 已落地，PR #70）
+
+> 2026-11-29 落地：`/kb/embed` 精简问答页 + `assets/embed.js` 气泡脚本（Shadow DOM + iframe，零依赖）+ `POST /auth/embed` 换票（`EMBED_JWT_SECRET` 共享密钥 → `EMBED_USER_EMAIL` 账号 token 对）。嵌入会话令牌走内存覆盖（不落 localStorage，不与主应用登录态互相覆盖）。⚠️ 演示形态：secret 暴露在宿主页 DOM 属性；生产升级路径 = 门户后端签发带 deptId 声明的短时 JWT（换票端点校验声明），接口已预留。
+
+## 方向 B（原方案存档）：嵌入组件 embed.js（热身，1–2 天，无外部依赖）
 
 **做什么**：一行 `<script src="https://<host>/embed.js" data-dept="...">` 贴进任意内部门户/OA，页面右下角浮出提问气泡，点开是精简问答窗（无侧栏、无导航），回答带引用与跳转原文链接。
 

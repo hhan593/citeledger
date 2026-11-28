@@ -14,3 +14,11 @@ export class RefreshDto {
   @IsString()
   refreshToken!: string;
 }
+
+export class EmbedDto {
+  /** 门户后端持有的共享密钥（EMBED_JWT_SECRET） */
+  @IsString()
+  @MinLength(1)
+  @MaxLength(256)
+  secret!: string;
+}

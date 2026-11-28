@@ -418,6 +418,58 @@ button { font-family: inherit; }
   .login-foot { position: static; padding: 14px 0 18px; }
 }
 
+/* ── 嵌入问答页（/kb/embed，embed.js 的 iframe） ─────────────────────────── */
+.embed-root {
+  height: 100vh; display: flex; flex-direction: column;
+  background-color: var(--bg);
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(43, 35, 24, 0.02) 27px, rgba(43, 35, 24, 0.02) 28px);
+}
+.embed-head {
+  flex: none; display: flex; align-items: center; gap: 8px;
+  padding: 12px 16px; border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.embed-brand-mark {
+  width: 22px; height: 22px; border-radius: 4px;
+  background: var(--cinnabar); color: #f7f2e6;
+  font-weight: 700; font-size: 12px; display: grid; place-items: center;
+}
+.embed-brand { font-weight: 650; font-size: var(--fs-sm); letter-spacing: 0.04em; }
+.embed-close {
+  margin-left: auto; border: 1px solid var(--line-strong); background: var(--surface);
+  color: var(--ink-2); border-radius: var(--r-sm); width: 26px; height: 26px;
+  cursor: pointer; display: grid; place-items: center; font-size: 12px;
+}
+.embed-close:hover { color: var(--ink); border-color: var(--ink-3); }
+.embed-scroll { flex: 1; overflow-y: auto; padding: 18px 16px; }
+.embed-msgs { display: flex; flex-direction: column; gap: 16px; }
+.embed-msg-user { display: flex; justify-content: flex-end; }
+.embed-msg-user .msg-user-bubble { max-width: 85%; }
+.embed-answer { font-size: var(--fs-md); line-height: 1.75; white-space: pre-wrap; word-break: break-word; }
+.embed-meta { margin-top: 6px; font-size: var(--fs-xs); color: var(--ink-3); }
+.embed-hint { text-align: center; color: var(--ink-2); padding: 40px 12px; font-size: var(--fs-md); line-height: 1.9; }
+.embed-error { margin-top: 8px; font-size: var(--fs-xs); color: var(--err); text-align: center; }
+.embed-inputbar { flex: none; padding: 10px 12px 14px; }
+.embed-inputbox {
+  display: flex; gap: 8px; align-items: center;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: var(--r-md); padding: 6px 8px;
+}
+.embed-inputbox:focus-within { border-color: var(--cinnabar); box-shadow: 0 0 0 3px var(--cinnabar-soft); }
+.embed-inputbox input {
+  flex: 1; border: none; outline: none; background: none;
+  font-family: inherit; font-size: var(--fs-md); color: var(--ink);
+}
+.embed-send {
+  width: 32px; height: 32px; flex: none;
+  border: none; border-radius: var(--r-sm); cursor: pointer;
+  background: var(--cinnabar); color: #f7f2e6;
+  display: grid; place-items: center;
+}
+.embed-send:hover:not(:disabled) { background: var(--cinnabar-hover); }
+.embed-send:disabled { opacity: 0.4; cursor: not-allowed; }
+.embed-root .citations { margin-top: 10px; gap: 8px; }
+
 /* ── 问答页 ─────────────────────────── */
 .chat-wrap { display: flex; height: 100%; min-height: 0; }
 .conv-list {

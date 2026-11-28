@@ -9,6 +9,9 @@ import { REDIS } from '@app/common';
 import type Redis from 'ioredis';
 import { baseUrlOf, login, unwrap } from './helpers';
 
+// 嵌入换票用例：使用实际配置的密钥（CI 无 .env 时回落到测试值；本地为真实值）
+const EMBED_SECRET = process.env.EMBED_JWT_SECRET ?? 'test-embed-secret';
+
 describe('Integrations E2E（IM 绑定码）', () => {
   let app: NestFastifyApplication;
   let base: string;
@@ -50,5 +53,38 @@ describe('Integrations E2E（IM 绑定码）', () => {
     const c1 = unwrap(r1.body) as { code: string };
     const c2 = unwrap(r2.body) as { code: string };
     expect(c1.code).not.toBe(c2.code);
+  });
+});
+
+describe('Integrations E2E（嵌入换票 /auth/embed）', () => {
+  let app: NestFastifyApplication;
+  let base: string;
+
+  beforeAll(async () => {
+    app = await NestFactory.create<NestFastifyApplication>(AppModule, new FastifyAdapter(), { logger: ['error'] });
+    await app.init();
+    await app.listen(0, '127.0.0.1');
+    base = baseUrlOf(app);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('密钥错误 → 401', async () => {
+    const res = await request(base).post('/auth/embed').send({ secret: `${EMBED_SECRET}-wrong` });
+    expect(res.status).toBe(401);
+  });
+
+  it('密钥正确 → 返回嵌入账号 token 对', async () => {
+    const res = await request(base).post('/auth/embed').send({ secret: EMBED_SECRET });
+    expect(res.status).toBe(201);
+    const data = unwrap(res.body) as { accessToken: string; refreshToken: string };
+    expect(data.accessToken).toBeTruthy();
+    expect(data.refreshToken).toBeTruthy();
+    // 换到的 token 真能用：/auth/me 应返回嵌入账号（alice@a-dept.com）
+    const me = await request(base).get('/auth/me').set('Authorization', `Bearer ${data.accessToken}`);
+    expect(me.status).toBe(200);
+    expect((unwrap(me.body) as { email: string }).email).toBe('alice@a-dept.com');
   });
 });

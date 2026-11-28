@@ -3,7 +3,7 @@ import type { FastifyRequest } from 'fastify';
 import { AuthService } from './auth.service';
 import { Public } from './guards/jwt-auth.guard';
 import { CurrentUser } from './decorators/current-user.decorator';
-import { LoginDto, RefreshDto } from './dto';
+import { EmbedDto, LoginDto, RefreshDto } from './dto';
 import type { AuthedUser } from './auth.service';
 import { UsersService } from '../users/users.service';
 
@@ -24,6 +24,13 @@ export class AuthController {
   @Post('refresh')
   async refresh(@Body() dto: RefreshDto) {
     return this.auth.refresh(dto.refreshToken);
+  }
+
+  /** 嵌入组件换票（ROADMAP B）：门户共享密钥 → 嵌入账号 token 对（未配置密钥时 404 关闭） */
+  @Public()
+  @Post('embed')
+  async embed(@Body() dto: EmbedDto) {
+    return this.auth.embedTokens(dto.secret);
   }
 
   /** 登出：吊销 refresh token（幂等） */

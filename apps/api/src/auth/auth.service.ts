@@ -1,7 +1,7 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcryptjs';
-import { createHash } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import type Redis from 'ioredis';
 import { ErrorCodes } from '@lib/contracts';
 import { RateLimitedException, REDIS } from '@app/common';
@@ -91,6 +91,27 @@ export class AuthService {
     }
     const user = await this.users.findByEmailWithDept(payload.email);
     if (!user) throw new UnauthorizedException({ code: ErrorCodes.UNAUTHORIZED, message: '用户不存在' });
+    return this.signTokens(user);
+  }
+
+  /**
+   * 嵌入组件换票（ROADMAP 方向 B）：
+   * 内部门户后端持有共享密钥（EMBED_JWT_SECRET），用它换取 EMBED_USER_EMAIL 账号的常规 token 对。
+   * 嵌入页的检索权限 = 该账号的部门范围；升级路径是门户签发带 deptId 声明的 JWT，此处校验声明。
+   */
+  async embedTokens(secret: string): Promise<{ accessToken: string; refreshToken: string }> {
+    const expected = this.env.embed.jwtSecret;
+    if (!expected) {
+      // 未配置 = 功能关闭：不泄露存在性，按 404 语义走
+      throw new NotFoundException({ code: 'NOT_FOUND', message: '嵌入组件未启用' });
+    }
+    const a = Buffer.from(expected);
+    const b = Buffer.from(secret ?? '');
+    if (a.length !== b.length || !timingSafeEqual(a, b)) {
+      throw new UnauthorizedException({ code: ErrorCodes.UNAUTHORIZED, message: '嵌入密钥无效' });
+    }
+    const user = await this.users.findByEmailWithDept(this.env.embed.userEmail);
+    if (!user) throw new UnauthorizedException({ code: ErrorCodes.UNAUTHORIZED, message: '嵌入账号不存在，请检查 EMBED_USER_EMAIL' });
     return this.signTokens(user);
   }
 
