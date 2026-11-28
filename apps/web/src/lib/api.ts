@@ -2,6 +2,16 @@
 
 const TOKEN_KEY = 'citeledger.tokens';
 
+/**
+ * 嵌入页令牌覆盖（/kb/embed 专用）：设为非 undefined 后，读写都走内存而非 localStorage，
+ * 避免嵌入会话与主应用的登录态互相覆盖（同一浏览器同源共享存储）。
+ */
+let tokenOverride: Tokens | null | undefined;
+
+export function setTokenOverride(t: Tokens | null): void {
+  tokenOverride = t;
+}
+
 export interface Tokens {
   accessToken: string;
   refreshToken: string;
@@ -18,6 +28,8 @@ export interface Me {
 export const UNAUTHORIZED_EVENT = 'citeledger:unauthorized';
 
 export function loadTokens(): Tokens | null {
+  // 嵌入页（/kb/embed）使用内存令牌：不与主应用的 localStorage 会话互相覆盖
+  if (tokenOverride !== undefined) return tokenOverride;
   try {
     const raw = localStorage.getItem(TOKEN_KEY);
     if (raw) return JSON.parse(raw) as Tokens;
@@ -36,6 +48,10 @@ export function loadTokens(): Tokens | null {
 }
 
 export function saveTokens(t: Tokens | null): void {
+  if (tokenOverride !== undefined) {
+    tokenOverride = t;
+    return;
+  }
   if (t) localStorage.setItem(TOKEN_KEY, JSON.stringify(t));
   else localStorage.removeItem(TOKEN_KEY);
 }

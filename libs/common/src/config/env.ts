@@ -100,6 +100,13 @@ export const envSchema = z
     FEISHU_APP_SECRET: z.string().optional(),
     // 引用卡片深链与"打开完整版"按钮的基础地址
     PUBLIC_BASE_URL: z.string().default('http://127.0.0.1:5050'),
+
+    // 嵌入组件（ROADMAP B）：配置共享密钥后 /auth/embed 生效；未配置 = 功能关闭（404）
+    EMBED_JWT_SECRET: z.string().optional(),
+    // 嵌入入口使用的账号（其部门决定检索可见范围）；换部门可见范围就换这个账号
+    EMBED_USER_EMAIL: z.string().default('alice@a-dept.com'),
+    // 允许框入 /kb/embed 的门户来源（逗号分隔，如 https://portal.example.com）；空 = 仅同源
+    EMBED_FRAME_ANCESTORS: z.string().default(''),
   })
   .superRefine((cfg, ctx) => {
     // 非 mock provider 必须给全三要素：baseUrl / apiKey / model
@@ -199,6 +206,8 @@ export interface AppEnv {
   feishu: { appId?: string; appSecret?: string };
   /** 引用卡片深链基础地址 */
   publicBaseUrl: string;
+  /** 嵌入组件：共享密钥（未配置 = /auth/embed 关闭）、嵌入账号、允许框入的门户来源 */
+  embed: { jwtSecret?: string; userEmail: string; frameAncestors: string[] };
 }
 
 /** 加载 .env（不覆盖已存在的进程环境变量）——免 dotenv 依赖 */
@@ -291,6 +300,11 @@ export function parseEnv(raw: NodeJS.ProcessEnv): AppEnv {
     mockStreamDelayMs: c.MOCK_STREAM_DELAY_MS,
     feishu: { appId: c.FEISHU_APP_ID, appSecret: c.FEISHU_APP_SECRET },
     publicBaseUrl: c.PUBLIC_BASE_URL,
+    embed: {
+      jwtSecret: c.EMBED_JWT_SECRET,
+      userEmail: c.EMBED_USER_EMAIL,
+      frameAncestors: c.EMBED_FRAME_ANCESTORS.split(',').map((s) => s.trim()).filter(Boolean),
+    },
   };
 }
 

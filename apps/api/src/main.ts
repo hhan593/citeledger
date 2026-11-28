@@ -24,10 +24,22 @@ async function bootstrap(): Promise<void> {
   await app.register(multipart as never, {
     limits: { fileSize: MAX_UPLOAD_BYTES, files: 1, fields: 10 },
   });
-  await app.register(helmet as never, { contentSecurityPolicy: false });
+  const env = app.get(ENV);
+  // CORP=cross-origin：embed.js 要被内部门户跨域 <script> 加载（ROADMAP B），默认 same-origin 会被浏览器静默拦截。
+  // 框入控制用 CSP frame-ancestors（现代标准）而非 X-Frame-Options：后者不支持多来源白名单。
+  // default-src 用 helmet 的关闭 Symbol：头里只有 frame-ancestors 一条，不对页面自身资源做任何限制（SPA 无需 CSP）。
+  const frameAncestors = ["'self'", ...env.embed.frameAncestors];
+  const csp = (helmet as unknown as { contentSecurityPolicy: { dangerouslyDisableDefaultSrc: symbol } }).contentSecurityPolicy;
+  await app.register(helmet as never, {
+    contentSecurityPolicy: {
+      useDefaults: false,
+      directives: { 'default-src': csp.dangerouslyDisableDefaultSrc, frameAncestors },
+    },
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+    frameguard: false,
+  });
   // CORS 白名单（CORS_ORIGINS，逗号分隔）：不再反射任意 Origin。无 Origin 头（同源/curl）放行；
   // 白名单为空时非同源跨域一律拒绝（SPA 由 API 同源托管，默认无需跨域）
-  const env = app.get(ENV);
   await app.register(cors as never, {
     origin: (origin: string | undefined, cb: (err: Error | null, allow: boolean) => void) => {
       cb(null, !origin || env.corsOrigins.includes(origin));

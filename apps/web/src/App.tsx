@@ -4,6 +4,7 @@ import { useAuth } from './lib/auth';
 import Login from './pages/Login';
 import Chat from './pages/Chat';
 import Documents from './pages/Documents';
+import EmbedChat from './pages/EmbedChat';
 import { Layout } from './components/Layout';
 
 // 管理端三页不在首屏路径上：拆成独立 chunk，普通用户永远不需要下载它们（#35）
@@ -44,6 +45,8 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      {/* 嵌入问答（embed.js 的 iframe）：无侧栏无导航，自带换票，不走 RequireAuth */}
+      <Route path="/embed" element={<EmbedChat />} />
       <Route
         path="/"
         element={

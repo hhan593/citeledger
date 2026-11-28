@@ -104,13 +104,29 @@ LLM_EMBEDDING_PROVIDER=openai-compat  # bge-m3(1024 维) 可走 ollama 的 /v1 �
 
 | 域 | 接口 |
 | --- | --- |
-| 认证 | `POST /auth/login`、`POST /auth/refresh`、`GET /auth/me` |
+| 认证 | `POST /auth/login`、`POST /auth/refresh`、`GET /auth/me`、`POST /auth/embed`（嵌入换票） |
 | 文档 | `POST /documents`（multipart）、`GET /documents`、`GET /documents/:id`、`GET /documents/:id/ingestion`、`POST /documents/:id/versions`、`POST /documents/:id/reingest`、`DELETE /documents/:id` |
 | 问答 | `POST /qa/conversations`、`GET /qa/conversations/:id`、`POST /qa/conversations/:id/messages`（SSE）、`POST /messages/:id/feedback` |
 | 管理 | `GET /admin/usage/summary`、`GET /admin/retrieval/debug`、`GET /admin/queues`、`POST /admin/eval/runs`、`POST /admin/eval/cases/import`、`POST /admin/documents/:id/expire`、`POST /admin/documents/:id/grants`、`POST /admin/departments/:id/quota` |
+| IM | 飞书机器人（长连接模式，`FEISHU_APP_ID/SECRET` 配置即启动；绑定码：`POST /integrations/bindcode`） |
 | 运维 | `GET /health`（公开） |
 
 SSE 事件顺序固定：`meta → delta* → citations → usage → done`；`error` 之后流终止。常见错误码：`NO_EVIDENCE`（真无依据）、`PERMISSION_FILTERED`（有相似内容但无权限）、`QUOTA_EXCEEDED`（部门月配额耗尽，降级只读检索）、`RATE_LIMITED`、`INJECTION_BLOCKED`、`UPSTREAM_ERROR`（可重试）。响应头 `x-rerank-degraded: true` 表示 rerank 超时降级为 RRF 粗排。
+
+### 嵌入到内部门户
+
+配置 `EMBED_JWT_SECRET`（共享密钥）与 `EMBED_USER_EMAIL`（嵌入入口使用的账号，其部门决定检索可见范围）后，任意内网页面贴一行脚本即可获得右下角问答浮窗：
+
+```html
+<script
+  src="http://127.0.0.1:5050/assets/embed.js"
+  data-server="http://127.0.0.1:5050"
+  data-secret="<EMBED_JWT_SECRET>"
+  async
+></script>
+```
+
+问答在 `/kb/embed` 精简页内完成（无侧栏导航），回答带引用票据；跨域嵌入需在反代配 `Content-Security-Policy: frame-ancestors <门户域>`。⚠️ 演示形态：secret 暴露在宿主页 DOM 属性里，生产升级路径见 [docs/ROADMAP.md](docs/ROADMAP.md)。
 
 ## 验证与评估
 
