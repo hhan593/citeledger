@@ -34,7 +34,7 @@
     frame.setAttribute('title', 'CiteLedger 问答');
     frame.setAttribute('allow', 'clipboard-write');
     frame.style.cssText =
-      'position:fixed;right:20px;bottom:96px;width:420px;height:600px;max-height:calc(100vh - 120px);' +
+      'position:fixed;right:20px;bottom:96px;width:420px;max-width:calc(100vw - 40px);height:600px;max-height:calc(100vh - 120px);' +
       'border:1px solid rgba(43,35,24,0.18);border-radius:12px;box-shadow:0 12px 40px rgba(43,35,24,0.22);' +
       'background:#f5f1e6;z-index:2147483000;display:none;';
     document.body.appendChild(frame);
