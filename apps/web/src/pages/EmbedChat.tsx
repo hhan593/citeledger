@@ -27,12 +27,15 @@ export default function EmbedChat() {
   const [authState, setAuthState] = useState<'pending' | 'ready' | 'failed'>('pending');
   const convIdRef = useRef<string | null>(null);
   const busyRef = useRef(false);
+  const exchangedRef = useRef(false); // StrictMode 双挂载防重：换票只需一次
   const scrollRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef(input);
   inputRef.current = input;
 
   // 换票：URL hash #s=<共享密钥>（fragment 不进服务端日志；升级路径见 ROADMAP）
   useEffect(() => {
+    if (exchangedRef.current) return;
+    exchangedRef.current = true;
     const secret = new URLSearchParams(location.hash.replace(/^#/, '')).get('s');
     if (!secret) {
       setAuthState('failed');
@@ -48,6 +51,7 @@ export default function EmbedChat() {
         setTokenOverride(tokens);
         setAuthState('ready');
       } catch (err) {
+        exchangedRef.current = false; // 失败允许重试（宿主可重新拉起）
         setAuthState('failed');
         setError(err instanceof Error ? err.message : '嵌入凭据无效');
       }

@@ -1,8 +1,7 @@
 import { Inject, Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import * as Lark from '@larksuiteoapi/node-sdk';
-import { AppEnv, ENV, REDIS } from '@app/common';
+import { AppEnv, ENV } from '@app/common';
 import type { CitationDto } from '@lib/contracts';
-import type Redis from 'ioredis';
 import { AppLogger } from '@app/common';
 import { PrismaService } from '@app/prisma';
 import { QaService, type QaStreamSink } from '../../qa/qa.service';
@@ -37,12 +36,13 @@ export class FeishuBotService implements OnModuleInit, OnModuleDestroy {
   private readonly busy = new Map<string, boolean>();
   /** 简易滑动窗口限流：openId → 时间戳数组 */
   private readonly seen = new Map<string, number[]>();
+  /** 绑定尝试限流（独立窗口，10/分钟） */
+  private readonly bindSeen = new Map<string, number[]>();
   /** 飞书事件会重复投递（重连/重试），按 event_id 去重 */
   private readonly dedupe = new Map<string, number>();
 
   constructor(
     private readonly prisma: PrismaService,
-    @Inject(REDIS) private readonly redis: Redis,
     private readonly qa: QaService,
     private readonly bindCodes: BindCodesService,
     @Inject(ENV) private readonly env: AppEnv,
@@ -98,6 +98,8 @@ export class FeishuBotService implements OnModuleInit, OnModuleDestroy {
 
     const message = data.event?.message;
     if (message?.message_type !== 'text') {
+      // 群聊里非文本（图片/文件等）直接忽略，避免噪音；私聊才提示
+      if (message?.chat_type === 'group') return;
       await this.reply(client, messageId, { msg_type: 'text', content: JSON.stringify({ text: '目前只看得懂文字消息，请直接输入问题。' }) });
       return;
     }
@@ -114,7 +116,14 @@ export class FeishuBotService implements OnModuleInit, OnModuleDestroy {
 
     this.logger.log(`feishu bot recv: kind=${parsed.kind} openId=${openId.slice(0, 8)}…`);
 
-    // 绑定/解绑不限流
+    // 绑定尝试宽松限流（10/分钟）：防对绑定码的盲猜刷查；解绑不限流
+    if (parsed.kind === 'bind' && !this.allowBind(openId)) {
+      await this.reply(client, messageId, {
+        msg_type: 'text',
+        content: JSON.stringify({ text: '绑定尝试太频繁，一分钟后再试。' }),
+      });
+      return;
+    }
     if (parsed.kind === 'bind') return void (await this.handleBind(parsed.text, openId, client, messageId));
     if (parsed.kind === 'unbind') return void (await this.handleUnbind(openId, client, messageId));
 
@@ -151,6 +160,19 @@ export class FeishuBotService implements OnModuleInit, OnModuleDestroy {
     }
     arr.push(now);
     this.seen.set(openId, arr);
+    return true;
+  }
+
+  /** 绑定尝试限流（固定 10/分钟，与问答配额无关） */
+  private allowBind(openId: string): boolean {
+    const now = Date.now();
+    const arr = (this.bindSeen.get(openId) ?? []).filter((t) => now - t < 60_000);
+    if (arr.length >= 10) {
+      this.bindSeen.set(openId, arr);
+      return false;
+    }
+    arr.push(now);
+    this.bindSeen.set(openId, arr);
     return true;
   }
 
@@ -233,6 +255,7 @@ export class FeishuBotService implements OnModuleInit, OnModuleDestroy {
     let hitCount = 0;
     let latencyMs = 0;
     let costCny = 0;
+    let streamError: string | null = null;
 
     const sink: QaStreamSink = {
       open: (meta) => {
@@ -250,8 +273,10 @@ export class FeishuBotService implements OnModuleInit, OnModuleDestroy {
       done: (d) => {
         latencyMs = d.latencyMs;
       },
-      error: () => {
-        /* error 分支在下方 catch 统一处理 */
+      // ask() 走 error 事件路径时不抛异常（流正常终止）：必须把错误透出到卡片，否则用户收到空回答
+      error: (e) => {
+        streamError = e.message;
+        hitCount = e.retrieval?.hitCount ?? hitCount;
       },
     };
 
@@ -276,8 +301,8 @@ export class FeishuBotService implements OnModuleInit, OnModuleDestroy {
       content: JSON.stringify(
         buildAnswerCard({
           question,
-          answer,
-          citations,
+          answer: streamError ? `⚠️ ${streamError}` : answer,
+          citations: streamError ? [] : citations,
           hitCount,
           latencyMs,
           costCny,
