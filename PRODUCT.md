@@ -1,8 +1,8 @@
-# PRODUCT.md — NestKB 企业知识库 AI 问答助手
+# PRODUCT.md — CiteLedger 企业知识库 AI 问答助手
 
 ## Product
 
-NestKB（Enterprise Knowledge Base）：企业内部知识库 AI 问答系统。员工上传制度/规范文档（MD/PDF/DOCX），系统异步摄取（解析→结构感知分块→向量化），提问时混合检索（向量+关键词+RRF+rerank）并流式回答，回答内嵌 `[n]` 引用编号，每条引用可溯源到文档、版本、章节与原文片段。
+CiteLedger（Enterprise Knowledge Base）：企业内部知识库 AI 问答系统。员工上传制度/规范文档（MD/PDF/DOCX），系统异步摄取（解析→结构感知分块→向量化），提问时混合检索（向量+关键词+RRF+rerank）并流式回答，回答内嵌 `[n]` 引用编号，每条引用可溯源到文档、版本、章节与原文片段。
 
 **独有机制**：权限过滤做在检索层 SQL（越权文档从不进入候选集），引用溯源是一等功能（chunkId+版本+章节+原文），全链路 token 计量与成本归因（部门月配额闸）。
 

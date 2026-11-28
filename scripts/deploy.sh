@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# NestKB 2核2G 服务器一键部署脚本（在服务器上以 root 运行）
+# CiteLedger 2核2G 服务器一键部署脚本（在服务器上以 root 运行）
 # 用法：把仓库 clone 到服务器后  bash scripts/deploy.sh
 # 可选环境变量：DOMAIN=kb.example.com（配 HTTPS 反代时用）、GHCR_USER、GHCR_PAT（GHCR 包为私有时需要）
 set -euo pipefail
 
-REPO_URL="${REPO_URL:-https://github.com/hhan593/nestkb}"
-APP_DIR="${APP_DIR:-/opt/nestkb}"
-COMPOSE="docker compose -f docker/docker-compose.prod-2g.yml --env-file /opt/nestkb/.env.prod"
-GHCR_IMAGE="ghcr.io/hhan593/nestkb:latest"
+REPO_URL="${REPO_URL:-https://github.com/hhan593/citeledger}"
+APP_DIR="${APP_DIR:-/opt/citeledger}"
+COMPOSE="docker compose -f docker/docker-compose.prod-2g.yml --env-file /opt/citeledger/.env.prod"
+GHCR_IMAGE="ghcr.io/hhan593/citeledger:latest"
 
 log() { printf '\n\033[1;31m[deploy]\033[0m %s\n' "$*"; }
 

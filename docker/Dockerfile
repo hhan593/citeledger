@@ -1,4 +1,4 @@
-# NestKB 生产镜像：多阶段构建（web 前端 + api/worker 后端）
+# CiteLedger 生产镜像：多阶段构建（web 前端 + api/worker 后端）
 # 构建上下文 = 仓库根目录：docker build -f docker/Dockerfile .
 FROM node:24-alpine AS base
 RUN corepack enable && corepack prepare pnpm@11 --activate

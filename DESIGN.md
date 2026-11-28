@@ -1,10 +1,10 @@
-# DESIGN.md — NestKB Web（台账票据夹 Ledger & Slip）
+# DESIGN.md — CiteLedger Web（台账票据夹 Ledger & Slip）
 
 > 由已构建的视觉世界回填（finish review 后记录），此后前端改动以此为准。
 
 ## World
 
-**台账票据夹**。NestKB 的语料是制度公文，一次回答就是台账页上的一条正式登记，每条引用是贴在页边的编号票据——溯源就是把票据翻回登记簿。界面是"查台账、对票据"的工作台，不是聊天贴纸。direction roll seed `0bb4e8e5`（attended 决策页开放后按骰子 assigned 执行），Operate 模式。
+**台账票据夹**。CiteLedger 的语料是制度公文，一次回答就是台账页上的一条正式登记，每条引用是贴在页边的编号票据——溯源就是把票据翻回登记簿。界面是"查台账、对票据"的工作台，不是聊天贴纸。direction roll seed `0bb4e8e5`（attended 决策页开放后按骰子 assigned 执行），Operate 模式。
 
 ## Tokens
 

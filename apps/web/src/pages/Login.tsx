@@ -35,10 +35,10 @@ export default function Login() {
       <div className="card login-card">
         <div className="login-brand">
           <div className="brand-mark" style={{ width: 38, height: 38, fontSize: 18 }}>
-            K
+            C
           </div>
           <div>
-            <div style={{ fontWeight: 650, fontSize: 17 }}>NestKB</div>
+            <div style={{ fontWeight: 650, fontSize: 17 }}>CiteLedger</div>
             <div style={{ fontSize: 12, color: 'var(--ink-3)' }}>Enterprise Knowledge Base</div>
           </div>
         </div>

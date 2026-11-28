@@ -1,5 +1,5 @@
 # 2核2G 服务器专用编排：镜像从 GHCR 拉取（不在服务器上构建），内存极限配额。
-# 前置：CI（.github/workflows/ci.yml 的 docker job）已把镜像推到 ghcr.io/hhan593/nestkb:latest
+# 前置：CI（.github/workflows/ci.yml 的 docker job）已把镜像推到 ghcr.io/hhan593/citeledger:latest
 # 用法：docker compose -f docker/docker-compose.prod-2g.yml --env-file .env.prod up -d
 services:
   postgres:
@@ -7,13 +7,13 @@ services:
     # 2G 机器的 PG 极限配额
     command: postgres -c shared_buffers=64MB -c effective_cache_size=512MB -c work_mem=4MB -c max_connections=50
     environment:
-      POSTGRES_USER: nestkb
+      POSTGRES_USER: citeledger
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请在 .env.prod 设置强密码}
-      POSTGRES_DB: nestkb
+      POSTGRES_DB: citeledger
     volumes: [pgdata:/var/lib/postgresql/data]
     mem_limit: 288m
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U nestkb']
+      test: ['CMD-SHELL', 'pg_isready -U citeledger']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -30,7 +30,7 @@ services:
       retries: 10
 
   api:
-    image: ghcr.io/hhan593/nestkb:latest
+    image: ghcr.io/hhan593/citeledger:latest
     command: ['./entrypoint.sh', 'api']
     ports: ['3000:3000']
     environment:
@@ -38,8 +38,8 @@ services:
       NODE_ENV: production
       NODE_OPTIONS: --max-old-space-size=256
       JWT_SECRET: ${JWT_SECRET:?请在 .env.prod 设置强随机值}
-      DATABASE_URL: postgresql://nestkb:${POSTGRES_PASSWORD}@postgres:5432/nestkb
-      PGVECTOR_URL: postgresql://nestkb:${POSTGRES_PASSWORD}@postgres:5432/nestkb
+      DATABASE_URL: postgresql://citeledger:${POSTGRES_PASSWORD}@postgres:5432/citeledger
+      PGVECTOR_URL: postgresql://citeledger:${POSTGRES_PASSWORD}@postgres:5432/citeledger
       REDIS_URL: redis://redis:6379/0
       STORAGE_DIR: /data/uploads
       MAX_UPLOAD_MB: 10 # 2G 机器降档：worker 解析堆有限
@@ -74,14 +74,14 @@ services:
     restart: unless-stopped
 
   worker:
-    image: ghcr.io/hhan593/nestkb:latest
+    image: ghcr.io/hhan593/citeledger:latest
     command: ['./entrypoint.sh', 'worker']
     environment:
       NODE_ENV: production
       NODE_OPTIONS: --max-old-space-size=256
       JWT_SECRET: ${JWT_SECRET:?}
-      DATABASE_URL: postgresql://nestkb:${POSTGRES_PASSWORD}@postgres:5432/nestkb
-      PGVECTOR_URL: postgresql://nestkb:${POSTGRES_PASSWORD}@postgres:5432/nestkb
+      DATABASE_URL: postgresql://citeledger:${POSTGRES_PASSWORD}@postgres:5432/citeledger
+      PGVECTOR_URL: postgresql://citeledger:${POSTGRES_PASSWORD}@postgres:5432/citeledger
       REDIS_URL: redis://redis:6379/0
       STORAGE_DIR: /data/uploads
       MAX_UPLOAD_MB: 10

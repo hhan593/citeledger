@@ -12,12 +12,12 @@ jobs:
       postgres:
         image: pgvector/pgvector:pg16
         env:
-          POSTGRES_USER: nestkb
-          POSTGRES_PASSWORD: nestkb
-          POSTGRES_DB: nestkb
+          POSTGRES_USER: citeledger
+          POSTGRES_PASSWORD: citeledger
+          POSTGRES_DB: citeledger
         ports: ['5432:5432']
         options: >-
-          --health-cmd "pg_isready -U nestkb"
+          --health-cmd "pg_isready -U citeledger"
           --health-interval 5s --health-timeout 5s --health-retries 10
       redis:
         image: redis:7-alpine
@@ -28,8 +28,8 @@ jobs:
     env:
       PORT: '3000'
       JWT_SECRET: ci-secret-0123456789abcdef0123
-      DATABASE_URL: postgresql://nestkb:nestkb@localhost:5432/nestkb
-      PGVECTOR_URL: postgresql://nestkb:nestkb@localhost:5432/nestkb
+      DATABASE_URL: postgresql://citeledger:citeledger@localhost:5432/citeledger
+      PGVECTOR_URL: postgresql://citeledger:citeledger@localhost:5432/citeledger
       REDIS_URL: redis://localhost:6379/0
       STORAGE_DIR: storage/uploads
       QA_REQUEST_LIMIT_PER_MIN: '100'

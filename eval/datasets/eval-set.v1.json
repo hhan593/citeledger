@@ -1,6 +1,6 @@
 {
   "version": "v1",
-  "description": "NestKB 评测集 v1：fact 35 目标（此处骨架 9 条）/ table 5 / timeliness 5 / deny 5。goldMarkers 为语料锚点短语，跑批时解析为 goldChunkIds。prompt 迭代期间不许改它（防过拟合，计划书 难点 5）。",
+  "description": "CiteLedger 评测集 v1：fact 35 目标（此处骨架 9 条）/ table 5 / timeliness 5 / deny 5。goldMarkers 为语料锚点短语，跑批时解析为 goldChunkIds。prompt 迭代期间不许改它（防过拟合，计划书 难点 5）。",
   "cases": [
     {
       "id": "f-001",
