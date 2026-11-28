@@ -60,15 +60,18 @@ body {
   font-family: var(--font-ui);
   font-size: var(--fs-md);
   color: var(--ink);
-  /* 台账纸：极淡的横线纹理 + 暖底 */
+  /* 台账纸：横线纹理 + 暖底 + 四角极淡的档案陈渍（纸的年龄感，≤3% 不可见度兜底） */
   background-color: var(--bg);
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 27px,
-    rgba(43, 35, 24, 0.022) 27px,
-    rgba(43, 35, 24, 0.022) 28px
-  );
+  background-image:
+    radial-gradient(560px 420px at 100% 0%, rgba(154, 107, 47, 0.032), transparent 70%),
+    radial-gradient(640px 480px at 0% 100%, rgba(160, 58, 42, 0.026), transparent 72%),
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 27px,
+      rgba(43, 35, 24, 0.022) 27px,
+      rgba(43, 35, 24, 0.022) 28px
+    );
   -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; text-decoration: none; }
@@ -450,8 +453,35 @@ button { font-family: inherit; }
 }
 
 .chat-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.chat-scroll { flex: 1; overflow-y: auto; padding: 26px 34px; }
-.chat-inner { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+.chat-scroll { flex: 1; overflow-y: auto; padding: 26px 34px 40px; }
+/* 对话流落在真正的"一页台账"上：卡面纸 + 行线 + 朱砂页边线 */
+.chat-inner {
+  max-width: 780px; margin: 0 auto;
+  display: flex; flex-direction: column; gap: 20px;
+  position: relative;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0, transparent 27px, rgba(43, 35, 24, 0.028) 27px, rgba(43, 35, 24, 0.028) 28px),
+    var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-1);
+  padding: 30px 34px 34px 44px;
+}
+.chat-inner::before {
+  /* 台账页边线（朱砂，1px） */
+  content: '';
+  position: absolute; left: 24px; top: 0; bottom: 0; width: 1px;
+  background: rgba(160, 58, 42, 0.3);
+}
+.chat-inner::after {
+  /* 装订孔位 */
+  content: '';
+  position: absolute; left: 10px; top: 0; bottom: 0; width: 8px;
+  background-image: radial-gradient(circle 2.5px, rgba(43, 35, 24, 0.18) 2.5px, transparent 3px);
+  background-size: 8px 56px;
+  background-repeat: repeat-y;
+  background-position: center 18px;
+}
 
 /* 用户消息：墨条反白（登记簿上的问句行） */
 .msg-user { align-self: flex-end; max-width: 78%; }
@@ -507,7 +537,7 @@ button { font-family: inherit; }
 .md-answer li::marker { color: var(--cinnabar); }
 .md-answer blockquote {
   margin: 0.6em 0; padding: 6px 14px;
-  border-left: 3px solid var(--cinnabar-line);
+  border-left: 1px solid var(--cinnabar-line);
   background: var(--panel); border-radius: 0 var(--r-sm) var(--r-sm) 0;
   color: var(--ink-2);
 }
@@ -769,7 +799,9 @@ button { font-family: inherit; }
   }
   .conv-list.open { transform: translateX(0); }
   .conv-drawer-close { display: grid; }
-  .chat-scroll { padding: 18px 16px; }
+  .chat-scroll { padding: 18px 12px 30px; }
+  .chat-inner { padding: 22px 18px 26px 32px; }
+  .chat-inner::before { left: 16px; }
   .chat-inputbar { padding: 10px 16px 14px; }
   .msg-user { max-width: 92%; }
 }
