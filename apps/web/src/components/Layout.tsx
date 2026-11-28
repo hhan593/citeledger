@@ -35,9 +35,9 @@ export function Layout() {
     <div className="shell">
       <aside className="sidebar">
         <div className="brand">
-          <div className="brand-mark">K</div>
+          <div className="brand-mark">C</div>
           <div>
-            <div className="brand-name">NestKB</div>
+            <div className="brand-name">CiteLedger</div>
             <div className="brand-sub">企业知识库问答</div>
           </div>
         </div>

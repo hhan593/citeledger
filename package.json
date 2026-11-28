@@ -1,7 +1,7 @@
 {
-  "name": "nestkb",
+  "name": "citeledger",
   "version": "0.1.0",
-  "description": "NestKB —— 企业知识库 AI 问答助手（RAG 全链路工程化）",
+  "description": "CiteLedger —— 企业知识库 AI 问答助手（RAG 全链路工程化）",
   "private": true,
   "scripts": {
     "postinstall": "prisma generate",

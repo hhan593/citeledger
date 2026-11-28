@@ -5,7 +5,7 @@
  * 浏览器只往控制台丢一行，用户侧完全无感 —— 页面看着正常，实际数据没更新（#29）。
  */
 
-export const GLOBAL_ERROR_EVENT = 'nestkb:global-error';
+export const GLOBAL_ERROR_EVENT = 'citeledger:global-error';
 
 export interface GlobalErrorDetail {
   message: string;

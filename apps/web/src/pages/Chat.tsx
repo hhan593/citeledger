@@ -544,7 +544,7 @@ const MessageView = memo(function MessageView({
     <div className="msg-assistant">
       <div className="msg-role">
         <span className="msg-role-dot">K</span>
-        <span>NestKB</span>
+        <span>CiteLedger</span>
         {m.meta?.mode === 'chat' && <span>· 自由对话</span>}
         {m.meta && m.meta.hitCount > 0 && <span>· 检索 {m.meta.hitCount} 块 · {m.meta.latencyMs}ms</span>}
         {m.meta?.rerankDegraded && <span className="badge badge-warn">rerank 降级</span>}

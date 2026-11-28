@@ -6,7 +6,7 @@
 const path = require('path');
 const { register } = require('tsconfig-paths');
 
-const distApp = process.env.NESTKB_DIST || path.join(__dirname, '..', 'dist', 'apps', 'api');
+const distApp = process.env.CITELEDGER_DIST || path.join(__dirname, '..', 'dist', 'apps', 'api');
 
 register({
   baseUrl: distApp,

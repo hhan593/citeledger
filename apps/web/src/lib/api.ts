@@ -1,6 +1,6 @@
 /** API 客户端：统一包裹 { code, data, requestId }；401 自动用 refreshToken 无感刷新重放 */
 
-const TOKEN_KEY = 'nestkb.tokens';
+const TOKEN_KEY = 'citeledger.tokens';
 
 export interface Tokens {
   accessToken: string;
@@ -15,12 +15,21 @@ export interface Me {
 }
 
 /** 刷新彻底失败（token 确认失效）时广播，AuthContext 监听后在路由内跳登录页 */
-export const UNAUTHORIZED_EVENT = 'nestkb:unauthorized';
+export const UNAUTHORIZED_EVENT = 'citeledger:unauthorized';
 
 export function loadTokens(): Tokens | null {
   try {
     const raw = localStorage.getItem(TOKEN_KEY);
-    return raw ? (JSON.parse(raw) as Tokens) : null;
+    if (raw) return JSON.parse(raw) as Tokens;
+    // 项目更名（nestkb → citeledger）后的迁移回退：读到旧键就搬过来，避免已登录用户被登出
+    const legacy = localStorage.getItem('nestkb.tokens');
+    if (legacy) {
+      const t = JSON.parse(legacy) as Tokens;
+      saveTokens(t);
+      localStorage.removeItem('nestkb.tokens');
+      return t;
+    }
+    return null;
   } catch {
     return null;
   }

@@ -1,4 +1,4 @@
-# NestKB · 企业知识库 AI 问答助手
+# CiteLedger · 企业知识库 AI 问答助手
 
 > 上传制度文档 → 异步摄取（解析 / 结构感知分块 / 向量化）→ 混合检索（pgvector + FTS + RRF + rerank）→ SSE 流式回答并附 `[n]` 引用 → Token 计量落库 → 反馈与评估闭环。
 >
