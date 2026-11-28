@@ -94,6 +94,12 @@ export const envSchema = z
 
     EVAL_JUDGE_SAMPLES: z.coerce.number().int().positive().default(1),
     MOCK_STREAM_DELAY_MS: z.coerce.number().int().nonnegative().default(0),
+
+    // 飞书机器人（长连接模式）：两项都配置时启动，缺省即不启动（不影响其他功能）
+    FEISHU_APP_ID: z.string().optional(),
+    FEISHU_APP_SECRET: z.string().optional(),
+    // 引用卡片深链与"打开完整版"按钮的基础地址
+    PUBLIC_BASE_URL: z.string().default('http://127.0.0.1:5050'),
   })
   .superRefine((cfg, ctx) => {
     // 非 mock provider 必须给全三要素：baseUrl / apiKey / model
@@ -189,6 +195,10 @@ export interface AppEnv {
   semanticCacheEnabled: boolean;
   evalJudgeSamples: number;
   mockStreamDelayMs: number;
+  /** 飞书机器人（长连接）：两项齐备时启动 */
+  feishu: { appId?: string; appSecret?: string };
+  /** 引用卡片深链基础地址 */
+  publicBaseUrl: string;
 }
 
 /** 加载 .env（不覆盖已存在的进程环境变量）——免 dotenv 依赖 */
@@ -279,6 +289,8 @@ export function parseEnv(raw: NodeJS.ProcessEnv): AppEnv {
     semanticCacheEnabled: c.SEMANTIC_CACHE_ENABLED,
     evalJudgeSamples: c.EVAL_JUDGE_SAMPLES,
     mockStreamDelayMs: c.MOCK_STREAM_DELAY_MS,
+    feishu: { appId: c.FEISHU_APP_ID, appSecret: c.FEISHU_APP_SECRET },
+    publicBaseUrl: c.PUBLIC_BASE_URL,
   };
 }
 

@@ -139,8 +139,27 @@ model User {
 
   department    Department     @relation(fields: [departmentId], references: [id])
   conversations Conversation[]
+  imBindings    ImBinding[]
 
   @@map("users")
+}
+
+// ---------- IM 集成（飞书等）：员工将 IM 身份与 CiteLedger 账号绑定 ----------
+model ImBinding {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  platform       String // feishu | wecom | dingtalk（预留）
+  imUserId       String   @map("im_user_id") // 平台侧 open_id
+  // 飞书侧会话归属：机器人的问答落在这个会话里，网页端会话列表可直接翻阅
+  conversationId String?  @map("conversation_id") @db.Uuid
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  @@unique([platform, imUserId])
+  @@map("im_bindings")
 }
 
 // ---------- 6.2 文档与版本 ----------
@@ -265,8 +284,9 @@ model Conversation {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  user     User      @relation(fields: [userId], references: [id])
+  user     User        @relation(fields: [userId], references: [id])
   messages Message[]
+  imBindings ImBinding[]
 
   @@map("conversations")
 }

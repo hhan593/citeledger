@@ -7,5 +7,6 @@ import { SemanticCacheService } from './semantic-cache.service';
 @Module({
   controllers: [QaController],
   providers: [QaService, QaRateLimitGuard, SemanticCacheService],
+  exports: [QaService],
 })
 export class QaModule {}

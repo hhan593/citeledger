@@ -150,7 +150,17 @@ button { font-family: inherit; }
   display: grid; place-items: center;
 }
 .logout-btn:hover { color: var(--err); background: var(--err-soft); }
+.logout-btn[title='飞书绑定']:hover { color: var(--indigo); background: var(--indigo-soft); }
 .logout-btn svg { width: 15px; height: 15px; }
+/* 飞书绑定码展示 */
+.bind-code {
+  font-family: var(--font-mono); font-size: 34px; font-weight: 700;
+  letter-spacing: 0.28em; color: var(--cinnabar);
+  border: 1.5px dashed var(--cinnabar-line); border-radius: var(--r-md);
+  background: var(--cinnabar-soft);
+  text-align: center; padding: 14px 0 14px 8px; margin: 16px 0 6px;
+  user-select: all;
+}
 
 /* ── 通用组件 ─────────────────────────── */
 .btn {
