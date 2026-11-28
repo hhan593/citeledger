@@ -9,8 +9,9 @@ import { REDIS } from '@app/common';
 import type Redis from 'ioredis';
 import { baseUrlOf, login, unwrap } from './helpers';
 
-// 嵌入换票用例：使用实际配置的密钥（CI 无 .env 时回落到测试值；本地为真实值）
-const EMBED_SECRET = process.env.EMBED_JWT_SECRET ?? 'test-embed-secret';
+// 嵌入换票用例：测试自行注入密钥（CI 环境无 .env，AppModule 创建于 beforeAll，赋值先于解析生效）
+const EMBED_SECRET = 'test-embed-secret';
+process.env.EMBED_JWT_SECRET = EMBED_SECRET;
 
 describe('Integrations E2E（IM 绑定码）', () => {
   let app: NestFastifyApplication;
