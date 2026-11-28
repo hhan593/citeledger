@@ -16,6 +16,7 @@ import { MeteringModule } from './metering/metering.module';
 import { FeedbackModule } from './feedback/feedback.module';
 import { AdminModule } from './admin/admin.module';
 import { EvalModule } from './eval/eval.module';
+import { IntegrationsModule } from './integrations/integrations.module';
 import { QueryLogModule } from './query-logs/query-log.module';
 import { WebUiModule } from './web-ui/web-ui.module';
 import { HealthModule } from './health/health.module';
@@ -40,6 +41,7 @@ import { HealthModule } from './health/health.module';
     FeedbackModule,
     AdminModule,
     EvalModule,
+    IntegrationsModule,
     WebUiModule,
     HealthModule,
   ],

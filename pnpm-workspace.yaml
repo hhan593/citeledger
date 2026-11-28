@@ -5,6 +5,7 @@ allowBuilds:
   esbuild: true
   msgpackr-extract: true
   prisma: true
+  protobufjs: set this to true or false
 packages:
   - '.'
   - 'apps/web'

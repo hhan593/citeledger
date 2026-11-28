@@ -9,4 +9,4 @@ tsconfig.tsbuildinfo
 *.tsbuildinfo
 .DS_Store
 dump.rdb
-.archify
+.archify.impeccable/
