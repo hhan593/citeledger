@@ -11,3 +11,6 @@ tsconfig.tsbuildinfo
 dump.rdb
 .archify.impeccable/
 .archify
+.workbuddy/
+*.bak/
+.tmp-*
